@@ -35,7 +35,7 @@ npm start
 2. Fill in `src/data/site.ts`: domain, email, Instagram handle.
 3. Replace the About bio and the placeholder photo.
 4. Add real photos to `public/images/gallery/` (never other artists' Pinterest images).
-5. Set `RESEND_API_KEY` (+ `NOTIFY_TO`, `NOTIFY_FROM`) in Railway so form submissions email you. Without it the forms show customers an error, because nobody would see the request.
+5. Set `RESEND_API_KEY`, `NOTIFY_TO` and `NOTIFY_FROM` in Railway so form submissions email you. Without them the forms show customers an error, because nobody would see the request.
 
 ## Deploy (Railway)
 

@@ -17,7 +17,7 @@ function serve(port, env) {
     s.proc = spawn(
       process.execPath,
       ["--import", `data:text/javascript,${encodeURIComponent(fakeResend)}`, "node_modules/next/dist/bin/next", "start", "-p", String(port)],
-      { env: { ...process.env, RESEND_API_KEY: "", ...env } },
+      { env: { ...process.env, RESEND_API_KEY: "", NOTIFY_TO: "", RAILWAY_PUBLIC_DOMAIN: "example.test", ...env } },
     );
     for (const stream of [s.proc.stdout, s.proc.stderr]) stream.on("data", (d) => (s.out += d));
     for (let i = 0; i < 100; i++) {
@@ -43,9 +43,32 @@ describe("without an email key", () => {
     assert.equal((await fetch(`${s.base}/nope`)).status, 404);
   });
 
+  test("sends security headers", async () => {
+    const { headers } = await fetch(s.base);
+    assert.equal(headers.get("x-content-type-options"), "nosniff");
+    assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    assert.equal(headers.get("content-security-policy"), "frame-ancestors 'none'");
+    assert.equal(headers.get("x-powered-by"), null);
+  });
+
+  // /order renders per request, so it picks up the domain set above without a rebuild.
+  test("canonical and share-image URLs use the Railway domain", async () => {
+    const html = await (await fetch(`${s.base}/order?tier=couture`)).text();
+    assert.match(html, /rel="canonical" href="https:\/\/example\.test\/order"/);
+    assert.match(html, /property="og:image" content="https:\/\/example\.test\/opengraph-image\.jpg/);
+  });
+
   test("never claims an undelivered submission was received", async () => {
     assert.equal((await s.post("/api/order", order)).status, 500);
     assert.equal((await s.post("/api/waitlist", order)).status, 500);
+  });
+});
+
+describe("with a key but no recipient", () => {
+  const s = serve(3953, { RESEND_API_KEY: "test" });
+
+  test("does not claim success", async () => {
+    assert.equal((await s.post("/api/order", order)).status, 500);
   });
 });
 

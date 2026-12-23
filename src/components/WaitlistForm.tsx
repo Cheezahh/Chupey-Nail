@@ -13,15 +13,15 @@ export function WaitlistForm() {
     e.preventDefault();
     setState("sending");
     const payload = Object.fromEntries(new FormData(e.currentTarget).entries());
-    let message: string | undefined;
+    let message = "Something went wrong. Please try again later.";
     try {
       const r = await fetch("/api/waitlist", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       if (r.ok) return setState("sent");
-      message = (await r.json().catch(() => null))?.error;
+      message = (await r.json().catch(() => null))?.error ?? message;
     } catch {
-      // Network failure: fall through to the generic message.
+      message = "Couldn't connect. Check your internet and try again.";
     }
-    setError(message ?? `Something went wrong — try again or email ${site.email}.`);
+    setError(message);
     setState("error");
   }
 

@@ -36,7 +36,7 @@ plan — **before booking goes live**. *(Not legal advice — verify directly.)*
 | Booking | Waitlist signup (name, email, area). `site.bookingLive = false`. |
 | Photos | Blossom placeholders only. **No Pinterest / other artists' images** — copyrighted, and this repo is public. Real photos go in `public/images/gallery/`. |
 | Fonts | Self-hosted Cormorant Garamond + Manrope in `src/fonts/` (builds must not depend on Google Fonts). |
-| Form delivery | `src/lib/notify.ts` → Resend REST if `RESEND_API_KEY` is set. Without it, production forms show an error instead of a false "received". |
+| Form delivery | `src/lib/notify.ts` → Resend REST if `RESEND_API_KEY` and `NOTIFY_TO` are set. Without them, production forms show an error instead of a false "received". |
 
 ---
 
