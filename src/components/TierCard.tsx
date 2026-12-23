@@ -1,7 +1,7 @@
 import type { Tier } from "@/data/products";
 import { money, turnaround } from "@/lib/format";
 import { Blossom } from "./Blossom";
-import { Badge, Button } from "./ui";
+import { Button } from "./ui";
 
 export function TierCard({ tier, compact = false, withId = true }: { tier: Tier; compact?: boolean; withId?: boolean }) {
   const featured = !!tier.featured;
@@ -18,12 +18,11 @@ export function TierCard({ tier, compact = false, withId = true }: { tier: Tier;
       />
       <div className="relative">
         <div className="mb-4 flex items-center gap-2">
-          <span className="flex gap-1" aria-label={`Tier ${tier.level} of 3`}>
+          <span className="flex gap-1" role="img" aria-label={`Tier ${tier.level} of 3`}>
             {[1, 2, 3].map((n) => (
               <span key={n} className={`h-1.5 w-5 rounded-full ${n <= tier.level ? (featured ? "bg-sky-300" : "bg-navy-800") : featured ? "bg-white/20" : "bg-navy-800/15"}`} />
             ))}
           </span>
-          {featured && <Badge tone="sky">Most popular</Badge>}
         </div>
         <h3 className="font-display text-4xl font-medium">{tier.name}</h3>
         <p className={`mt-1 text-sm max-sm:text-base ${featured ? "text-sky-200" : "text-navy-500"}`}>{tier.summary}</p>

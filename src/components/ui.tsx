@@ -58,15 +58,6 @@ export function Heading({
   return <Tag className={`font-display font-medium leading-[1.05] tracking-tight text-navy-800 ${size} ${className}`}>{children}</Tag>;
 }
 
-export function Badge({ children, tone = "sky" }: { children: ReactNode; tone?: "sky" | "navy" | "outline" }) {
-  const t = {
-    sky: "bg-sky-200 text-navy-800",
-    navy: "bg-navy-800 text-white",
-    outline: "ring-1 ring-navy-800/20 text-navy-700",
-  }[tone];
-  return <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tracking-wide ${t}`}>{children}</span>;
-}
-
 export function PlaceholderNote({ children }: { children: ReactNode }) {
   return (
     <p className="rounded-xl border border-dashed border-navy-500/40 bg-sky-50 px-4 py-3 text-xs text-navy-600 max-sm:text-sm">

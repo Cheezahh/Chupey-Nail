@@ -10,7 +10,8 @@ Built with Next.js 16 (App Router), TypeScript and Tailwind v4. No database, no 
 npm install
 npm run dev      # http://localhost:3000
 npm run lint
-npm run build && npm start
+npm run build && npm test   # smoke tests against the production build
+npm start
 ```
 
 ## Where things live
@@ -34,8 +35,8 @@ npm run build && npm start
 2. Fill in `src/data/site.ts`: domain, email, Instagram handle.
 3. Replace the About bio and the placeholder photo.
 4. Add real photos to `public/images/gallery/` (never other artists' Pinterest images).
-5. Set `RESEND_API_KEY` (+ `NOTIFY_TO`, `NOTIFY_FROM`) in Railway so form submissions email you. Without it they only log to the server console.
+5. Set `RESEND_API_KEY` (+ `NOTIFY_TO`, `NOTIFY_FROM`) in Railway so form submissions email you. Without it the forms show customers an error, because nobody would see the request.
 
 ## Deploy (Railway)
 
-Push to GitHub, create a Railway project from the repo. Railway detects Next.js; build `npm run build`, start `npm start`. Add the env vars above, then attach the custom domain and update `site.url`.
+Push to GitHub, create a Railway project from the repo. Railway detects Next.js; build `npm run build`, start `npm start`. Add the env vars above, then attach the custom domain and redeploy; `site.url` follows `RAILWAY_PUBLIC_DOMAIN`.

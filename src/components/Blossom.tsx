@@ -1,4 +1,43 @@
-import { useId, type SVGProps } from "react";
+import type { SVGProps } from "react";
+
+/**
+ * The blossom artwork, defined once per page (rendered by the root layout) and
+ * referenced by every <Blossom/>. Hidden by size, not display:none, which would break the gradient.
+ */
+export function BlossomSprite() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="blossom-petal" cx="50%" cy="65%" r="65%">
+          <stop offset="0%" stopColor="#c9e7fb" />
+          <stop offset="55%" stopColor="#f6fbff" />
+          <stop offset="100%" stopColor="#ffffff" />
+        </radialGradient>
+      </defs>
+      <symbol id="blossom" viewBox="0 0 100 100">
+        <g transform="translate(50 50)">
+          {[0, 72, 144, 216, 288].map((r) => (
+            <g key={r} transform={`rotate(${r})`}>
+              <path
+                d="M0 -6 C 14 -18, 24 -34, 8 -44 C 2 -47, -2 -47, -8 -44 C -24 -34, -14 -18, 0 -6 Z"
+                fill="url(#blossom-petal)"
+                stroke="#b7ddf5"
+                strokeWidth="0.8"
+              />
+            </g>
+          ))}
+          {[0, 51, 103, 154, 206, 257, 309].map((r) => (
+            <g key={r} transform={`rotate(${r})`}>
+              <line x1="0" y1="-2" x2="0" y2="-14" stroke="#3b8fd1" strokeWidth="1.2" />
+              <circle cx="0" cy="-15" r="1.8" fill="#3b8fd1" />
+            </g>
+          ))}
+          <circle r="3.2" fill="#6fc3ee" />
+        </g>
+      </symbol>
+    </svg>
+  );
+}
 
 /**
  * Five-petal white blossom matching the logo illustration.
@@ -9,8 +48,6 @@ export function Blossom({
   className,
   ...rest
 }: { size?: number } & SVGProps<SVGSVGElement>) {
-  // Unique per instance and stable across SSR/hydration; stripped to [a-z0-9] so it is safe inside url(#…).
-  const id = "bl" + useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <svg
       width={size}
@@ -20,32 +57,7 @@ export function Blossom({
       className={className}
       {...rest}
     >
-      <defs>
-        <radialGradient id={`${id}-p`} cx="50%" cy="65%" r="65%">
-          <stop offset="0%" stopColor="#c9e7fb" />
-          <stop offset="55%" stopColor="#f6fbff" />
-          <stop offset="100%" stopColor="#ffffff" />
-        </radialGradient>
-      </defs>
-      <g transform="translate(50 50)">
-        {[0, 72, 144, 216, 288].map((r) => (
-          <g key={r} transform={`rotate(${r})`}>
-            <path
-              d="M0 -6 C 14 -18, 24 -34, 8 -44 C 2 -47, -2 -47, -8 -44 C -24 -34, -14 -18, 0 -6 Z"
-              fill={`url(#${id}-p)`}
-              stroke="#b7ddf5"
-              strokeWidth="0.8"
-            />
-          </g>
-        ))}
-        {[0, 51, 103, 154, 206, 257, 309].map((r) => (
-          <g key={r} transform={`rotate(${r})`}>
-            <line x1="0" y1="-2" x2="0" y2="-14" stroke="#3b8fd1" strokeWidth="1.2" />
-            <circle cx="0" cy="-15" r="1.8" fill="#3b8fd1" />
-          </g>
-        ))}
-        <circle r="3.2" fill="#6fc3ee" />
-      </g>
+      <use href="#blossom" />
     </svg>
   );
 }

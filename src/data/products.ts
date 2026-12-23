@@ -153,8 +153,4 @@ export const designs: Design[] = [
 
 /* Derived — never hand-write anything that appears twice. */
 export const tierBySlug = (slug: string) => tiers.find((t) => t.slug === slug);
-export const priceRange = (): [number, number] | null => {
-  const ps = tiers.map((t) => t.price).filter((p): p is number => p !== null);
-  return ps.length ? [Math.min(...ps), Math.max(...ps)] : null;
-};
 export const anyPlaceholder = tiers.some((t) => t.placeholder);

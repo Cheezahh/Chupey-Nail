@@ -27,20 +27,20 @@ export default function Home() {
         <Branch className="absolute -left-6 bottom-6 hidden md:block" scale={1.15} />
         <Branch className="absolute right-0 top-28 hidden md:block" flip scale={1.15} />
         <Container className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center py-20 text-center sm:min-h-[calc(100svh-5rem)]">
-          <Reveal>
+          <Reveal eager>
             <Eyebrow className="text-[11px] tracking-[0.18em] text-navy-700 sm:text-xs sm:tracking-[0.22em]">Hand-made in Scarborough · Shipping Canada-wide</Eyebrow>
           </Reveal>
-          <Reveal delay={100}>
+          <Reveal eager>
             <Heading as="h1" className="max-w-4xl !text-4xl sm:!text-6xl lg:!text-7xl">
               Press-on nails that look <em className="font-normal italic text-navy-700">salon-fresh</em>, from your kitchen table.
             </Heading>
           </Reveal>
-          <Reveal delay={200}>
+          <Reveal eager delay={200}>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-navy-700 sm:text-lg">
               Three tiers, one artist, every nail painted by hand. Order a set today — in-person appointments are opening soon.
             </p>
           </Reveal>
-          <Reveal delay={300} className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Reveal eager delay={300} className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button href="/shop" size="lg" className="w-full sm:w-auto">
               Shop the tiers
             </Button>
@@ -48,7 +48,7 @@ export default function Home() {
               How it works
             </Button>
           </Reveal>
-          <Reveal delay={450} className="mt-14 md:hidden">
+          <Reveal eager delay={450} className="mt-14 md:hidden">
             <Blossom size={120} className="animate-float" />
           </Reveal>
         </Container>
