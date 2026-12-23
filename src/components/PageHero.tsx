@@ -11,16 +11,16 @@ export function PageHero({ eyebrow, title, children }: { eyebrow: string; title:
       <PetalField count={8} />
       <Branch className="absolute top-24 hidden lg:-right-12 lg:block xl:right-0" flip scale={0.85} />
       <Container className="relative py-16 sm:py-24">
-        <Reveal>
+        <Reveal eager>
           <Eyebrow className="text-navy-700">{eyebrow}</Eyebrow>
         </Reveal>
-        <Reveal delay={80}>
+        <Reveal eager>
           <Heading as="h1" className="max-w-3xl !text-4xl sm:!text-5xl lg:!text-6xl">
             {title}
           </Heading>
         </Reveal>
         {children && (
-          <Reveal delay={160}>
+          <Reveal eager delay={160}>
             <div className="mt-5 max-w-xl text-navy-700 sm:text-lg">{children}</div>
           </Reveal>
         )}

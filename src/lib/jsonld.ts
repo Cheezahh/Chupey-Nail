@@ -12,7 +12,7 @@ export function organizationJsonLd() {
     name: site.name,
     url: site.url,
     email: site.email,
-    image: `${site.url}/opengraph-image.png`,
+    image: `${site.url}/opengraph-image.jpg`,
     description: site.description,
     areaServed: site.areaServed.map((name) => ({ "@type": "Place", name })),
     address: { "@type": "PostalAddress", addressLocality: site.base.city, addressRegion: site.base.region, addressCountry: site.base.country },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { optionGroups, tiers } from "@/data/products";
 import { site } from "@/data/site";
@@ -24,7 +24,7 @@ export function OrderForm({ initialTier }: { initialTier?: string }) {
   const [state, setState] = useState<State>("idle");
   const [error, setError] = useState("");
 
-  const t = useMemo(() => tiers.find((x) => x.slug === tier)!, [tier]);
+  const t = tiers.find((x) => x.slug === tier)!;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,17 +33,18 @@ export function OrderForm({ initialTier }: { initialTier?: string }) {
     const payload = Object.fromEntries(fd.entries());
     try {
       const r = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, tier, ...opts, fulfil }) });
-      if (!r.ok) throw new Error((await r.json()).error ?? "Something went wrong");
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? "Something went wrong");
       setState("sent");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      // fetch rejects with a TypeError ("Failed to fetch") when the network is down.
+      setError(err instanceof Error && !(err instanceof TypeError) ? err.message : "Couldn't connect. Check your internet and try again.");
       setState("error");
     }
   }
 
   if (state === "sent") {
     return (
-      <div className="rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-navy-800/8">
+      <div ref={focusOnMount} tabIndex={-1} className={successCard}>
         <p className="font-display text-4xl text-navy-800">Request received 🤍</p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-navy-700">
           We&apos;ll confirm your {t.name} set, sizes and total by email within a day or two. Once you&apos;ve sent the e-Transfer, your spot in the queue is locked in.
@@ -57,6 +58,7 @@ export function OrderForm({ initialTier }: { initialTier?: string }) {
 
   return (
     <form id={FORM_ID} onSubmit={onSubmit} className="grid gap-8 pb-28 md:pb-0 lg:grid-cols-[1fr_340px]">
+      <Honeypot />
       <div className="space-y-8">
         {/* Tier */}
         <Fieldset legend="1 · Pick your tier">
@@ -89,7 +91,7 @@ export function OrderForm({ initialTier }: { initialTier?: string }) {
             )}
             {g.id === "sizing" && opts.sizing === "measure" && (
               <p className="mt-3 text-xs text-navy-600 max-sm:text-sm">
-                Use the <a href="/how-it-works#sizing" className="underline">sizing guide</a> and paste your size string below, or leave it and we&apos;ll walk you through it.
+                Use the <a href="/how-it-works#sizing" target="_blank" rel="noopener" className="underline">sizing guide</a> and paste your size string below, or leave it and we&apos;ll walk you through it.
               </p>
             )}
             {g.id === "sizing" && opts.sizing === "measure" && <Input name="sizes" label="Size string (optional)" placeholder="3 6 5 5 8  3 6 5 5 8" />}
@@ -153,7 +155,7 @@ export function OrderForm({ initialTier }: { initialTier?: string }) {
           <span className="font-display text-4xl">{money(t.price)}</span>
         </div>
         <p className="mt-1 text-[11px] text-sky-200/60">+ shipping if applicable. Confirmed by email before payment.</p>
-        {state === "error" && <p className="mt-4 rounded-xl bg-red-500/20 px-3 py-2 text-xs text-red-100">{error}</p>}
+        {state === "error" && <p role="alert" className="mt-4 rounded-xl bg-red-500/20 px-3 py-2 text-xs text-red-100">{error}</p>}
         <Button type="submit" variant="sky" size="lg" className="mt-6 w-full" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Send order request"}
         </Button>
@@ -176,7 +178,7 @@ function MobileSummaryBar({ tierName, price, sending, error }: { tierName: strin
   return createPortal(
     <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-3 pb-8 md:hidden">
       <div className="rounded-2xl bg-navy-800 p-3 text-white shadow-lift">
-        {error && <p className="mb-2 rounded-xl bg-red-500/20 px-3 py-2 text-xs text-red-100">{error}</p>}
+        {error && <p role="alert" className="mb-2 rounded-xl bg-red-500/20 px-3 py-2 text-xs text-red-100">{error}</p>}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 pl-1">
             <p className="text-[10px] uppercase tracking-[0.2em] text-sky-300">Your set</p>
@@ -224,6 +226,25 @@ export function Input({ label, className = "", ...rest }: { label: string } & Re
     </label>
   );
 }
+
+/** Spam trap: people never see or tab to it, bots fill it in. The name must stay one that autofill ignores. */
+export function Honeypot() {
+  return (
+    <div aria-hidden="true" className="absolute -left-[9999px]">
+      <input type="text" name="leave_blank" tabIndex={-1} autoComplete="off" />
+    </div>
+  );
+}
+
+/** Ref for a success card that replaces a form: scroll it into view and announce it. */
+export function focusOnMount(el: HTMLElement | null) {
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: "nearest" });
+}
+
+/* !important: the unlayered :focus-visible rule in globals.css would otherwise win. */
+export const successCard =
+  "scroll-mt-24 rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-navy-800/8 !outline-none focus-visible:!rounded-3xl";
 
 function Textarea({ label, ...rest }: { label: string } & React.ComponentProps<"textarea">) {
   return (

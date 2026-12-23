@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { BlossomSprite } from "@/components/Blossom";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { TabBar } from "@/components/TabBar";
@@ -16,7 +17,6 @@ const display = localFont({
     { path: "../fonts/cormorant-garamond-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/cormorant-garamond-latin-400-italic.woff2", weight: "400", style: "italic" },
     { path: "../fonts/cormorant-garamond-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/cormorant-garamond-latin-600-normal.woff2", weight: "600", style: "normal" },
   ],
 });
 
@@ -27,7 +27,6 @@ const sans = localFont({
     { path: "../fonts/manrope-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/manrope-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "../fonts/manrope-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/manrope-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
 });
 
@@ -35,12 +34,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — Hand-made press-on nails, Toronto`, template: `%s · ${site.name}` },
   description: site.description,
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "en_CA",
     siteName: site.name,
-    title: `${site.name} — Hand-made press-on nails`,
-    description: site.description,
   },
   twitter: { card: "summary_large_image" },
   // NOINDEX=1 (Railway → Variables) keeps a demo/staging deploy out of search engines. Remove it at launch.
@@ -54,6 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-CA" className={`${display.variable} ${sans.variable} h-full`}>
       <body className="flex min-h-full flex-col">
+        <BlossomSprite />
         {/* Without JS the reveal-on-scroll classes would leave content invisible. */}
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

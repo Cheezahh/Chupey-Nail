@@ -10,7 +10,9 @@ export const site = {
   tagline: "Hand-made press-on nails, shipped across Canada.",
   description:
     "Chupey Nail is an independent nail artist in Scarborough, Toronto making hand-painted press-on nail sets in three tiers. Order online today — in-person appointments coming soon.",
-  url: "https://chupeynail.ca", // ⚠ PLACEHOLDER — confirm domain
+  // Railway sets this to the live domain (server only), so share images and canonical links resolve.
+  // ⚠ PLACEHOLDER fallback — confirm domain
+  url: `https://${process.env.RAILWAY_PUBLIC_DOMAIN ?? "chupeynail.ca"}`,
   locale: "en-CA",
   currency: "CAD",
   email: "hello@chupeynail.ca", // ⚠ PLACEHOLDER
@@ -21,12 +23,9 @@ export const site = {
   areaServed: ["Scarborough", "Markham", "Toronto", "Greater Toronto Area"],
   shipping: {
     regions: "Canada-wide",
-    note: "Shipping via Canada Post. Local pickup in Scarborough/Markham by arrangement.",
   },
   /** Booking is not live yet — controls the Book page + nav badge. */
   bookingLive: false,
   /** Flip to true only once orders can really be fulfilled. */
   ordersOpen: true,
 } as const;
-
-export type Site = typeof site;

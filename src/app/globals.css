@@ -22,13 +22,11 @@
   --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-sans), "Manrope", system-ui, sans-serif;
 
-  --radius-xl2: 1.25rem;
   --shadow-soft: 0 10px 30px -12px rgb(43 66 89 / 0.18);
   --shadow-lift: 0 22px 50px -20px rgb(43 66 89 / 0.28);
 
   --animate-float: float 7s ease-in-out infinite;
   --animate-drift: drift var(--dur, 14s) linear infinite;
-  --animate-spin-slow: spin 40s linear infinite;
 
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -57,12 +55,21 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 
 /* Keyboard focus: one visible ring for every interactive element (mouse clicks do not trigger it). */
 :focus-visible { outline: 2px solid var(--color-sky-500); outline-offset: 2px; border-radius: 4px; }
-/* Text-wrap helpers */
-.text-balance { text-wrap: balance; }
 
 /* Reveal-on-scroll (driven by <Reveal/>) */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
 .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Above-the-fold entrance (<Reveal eager/>). Starts at .01, not 0, so the first paint still counts for LCP. */
+.reveal-eager { animation: reveal-in .7s ease both; }
+@keyframes reveal-in { from { opacity: .01; transform: translateY(18px); } }
+
+/* FAQ open/close animation; browsers without ::details-content just snap. */
+@media (prefers-reduced-motion: no-preference) {
+  details[name="faq"] { interpolate-size: allow-keywords; }
+  details[name="faq"]::details-content { height: 0; overflow: clip; transition: height .3s ease-out, content-visibility .3s allow-discrete; }
+  details[name="faq"][open]::details-content { height: auto; }
+}
 
 /* Underline link animation */
 .link-underline { position: relative; }
@@ -87,6 +94,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
-  .animate-float, .animate-drift, .animate-spin-slow { animation: none !important; }
+  .reveal-eager { animation: none; }
+  .animate-float, .animate-drift { animation: none !important; }
   html { scroll-behavior: auto; }
 }

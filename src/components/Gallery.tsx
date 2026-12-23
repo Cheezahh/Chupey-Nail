@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
-import { createPortal } from "react-dom";
 import { designs, tiers, type Design } from "@/data/products";
 import { Blossom } from "./Blossom";
 
@@ -16,7 +15,10 @@ export function Gallery({ limit }: { limit?: number }) {
 
   const items = (filter === "all" ? designs : designs.filter((d) => d.tier === filter)).slice(0, limit ?? designs.length);
 
-  const close = useCallback(() => setActive(null), []);
+  // Every close path goes through the dialog, so the platform restores focus; onClose syncs state.
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+  const isOpen = active !== null;
   const step = useCallback(
     (dir: 1 | -1) => setActive((a) => (a === null ? a : (a + dir + items.length) % items.length)),
     [items.length],
@@ -36,9 +38,9 @@ export function Gallery({ limit }: { limit?: number }) {
   };
 
   useEffect(() => {
-    if (active === null) return;
+    if (!isOpen) return;
+    if (!dialog.current?.open) dialog.current?.showModal();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
     };
@@ -48,7 +50,7 @@ export function Gallery({ limit }: { limit?: number }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [active, close, step]);
+  }, [isOpen, step]);
 
   return (
     <div>
@@ -57,6 +59,7 @@ export function Gallery({ limit }: { limit?: number }) {
           {[{ slug: "all", name: "All designs" }, ...tiers].map((t) => (
             <button
               key={t.slug}
+              type="button"
               role="tab"
               aria-selected={filter === t.slug}
               onClick={() => setFilter(t.slug)}
@@ -89,18 +92,17 @@ export function Gallery({ limit }: { limit?: number }) {
         ))}
       </ul>
 
-      {/* Portalled: a transforming ancestor (e.g. <Reveal/> mid-animation) would otherwise
-          become the containing block for position: fixed. Only renders client-side. */}
-      {active !== null && items[active] && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={items[active].title}
-          className="fixed inset-0 z-[60] flex h-[100dvh] flex-col bg-navy-900/85 backdrop-blur-sm md:h-auto md:items-center md:justify-center md:p-4"
-          onClick={close}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
+      {/* Full-viewport modal <dialog>: top layer, so transformed ancestors can't capture it. */}
+      <dialog
+        ref={dialog}
+        aria-label={active === null ? undefined : items[active]?.title}
+        className="fixed inset-0 h-[100dvh] max-h-none w-full max-w-none flex-col bg-navy-900/85 backdrop-blur-sm backdrop:bg-transparent open:flex md:items-center md:justify-center md:p-4"
+        onClose={() => setActive(null)}
+        onClick={close}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        {active !== null && items[active] && (
           <div className="relative flex h-full w-full flex-col md:block md:h-auto md:max-w-2xl" onClick={(e) => e.stopPropagation()}>
             {/* Image centred in the free space; caption + controls pinned to the bottom row on phones */}
             <div className="my-auto overflow-hidden md:my-0 md:rounded-3xl md:shadow-lift">
@@ -120,9 +122,8 @@ export function Gallery({ limit }: { limit?: number }) {
               </div>
             </div>
           </div>
-        </div>,
-        document.body,
-      )}
+        )}
+      </dialog>
     </div>
   );
 }
@@ -147,7 +148,7 @@ function Tile({ design, large = false }: { design: Design; large?: boolean }) {
   if (design.image) {
     return (
       <div className={`relative ${large ? "aspect-[4/3]" : "aspect-square"}`}>
-        <Image src={design.image} alt={design.title} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+        <Image src={design.image} alt={design.title} fill sizes={large ? "(max-width: 768px) 100vw, 672px" : "(max-width: 768px) 50vw, 33vw"} className="object-cover transition-transform duration-700 group-hover:scale-105" />
       </div>
     );
   }

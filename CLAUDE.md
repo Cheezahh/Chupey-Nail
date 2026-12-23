@@ -36,14 +36,14 @@ plan — **before booking goes live**. *(Not legal advice — verify directly.)*
 | Booking | Waitlist signup (name, email, area). `site.bookingLive = false`. |
 | Photos | Blossom placeholders only. **No Pinterest / other artists' images** — copyrighted, and this repo is public. Real photos go in `public/images/gallery/`. |
 | Fonts | Self-hosted Cormorant Garamond + Manrope in `src/fonts/` (builds must not depend on Google Fonts). |
-| Form delivery | `src/lib/notify.ts` → Resend REST if `RESEND_API_KEY` is set, else server console log. |
+| Form delivery | `src/lib/notify.ts` → Resend REST if `RESEND_API_KEY` and `NOTIFY_TO` are set. Without them, production forms show an error instead of a false "received". |
 
 ---
 
 ## Still open — nothing here is decided
 
 - Tier prices, what's included, turnaround; how shipping is charged
-- Domain (`site.url` is a placeholder), business email, Instagram handle
+- Domain (`site.url` uses the Railway domain until one is attached), business email, Instagram handle
 - Whether she wants her real name public (About page bio is a placeholder)
 - Sizing-tip mm→size table in `SizingGuide.tsx` — verify against the tips she actually buys
 - Travel/zone pricing and deposit rules for Phase 2
@@ -97,17 +97,11 @@ an address).
 - Direct answers, evidence-graded, clear comparisons, actionable takeaways.
   Push back when the reasoning is wrong — that has been valuable.
 
-## Handoff — first Claude Code session
+## Dependencies and checks
 
-```
-npm install
-npm run dev            # check http://localhost:3000 on phone width too
-npm run lint && npm run build
-git init && git add -A && git commit -m "Chupey Nail: initial site"
-gh repo create chupey-nail --public --source=. --push
-```
-Then Railway → New project → Deploy from GitHub repo → add `RESEND_API_KEY`,
-`NOTIFY_TO`, `NOTIFY_FROM` → generate domain → set `site.url` → redeploy.
+After any dependency change run `npm install --package-lock-only`, then `npm ci`: a plain
+`npm install` on Windows writes a lockfile that Railway's `npm ci` rejects.
+Before merging: `npm run lint && npm run build && npm test`. Merging to `main` deploys to Railway.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

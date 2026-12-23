@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { site } from "@/data/site";
 import { Blossom } from "./Blossom";
@@ -39,6 +39,14 @@ export function MobileMenu({ open, onClose, links }: Props) {
   // false on the server + first hydration pass, true on the client after that.
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    closeButton.current?.focus();
+    // Looked up by attribute: Safari doesn't focus a tapped button, so activeElement can't identify the opener.
+    return () => document.querySelector<HTMLElement>('[aria-controls="mobile-menu"]')?.focus();
+  }, [open]);
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -62,8 +70,9 @@ export function MobileMenu({ open, onClose, links }: Props) {
       aria-modal="true"
       aria-label="Menu"
       aria-hidden={!open}
-      className={`fixed inset-0 z-[60] flex flex-col bg-sky-wash transition-all duration-300 motion-reduce:transition-none md:hidden ${
-        open ? "visible opacity-100" : "invisible opacity-0"
+      className={`fixed inset-0 z-[60] flex flex-col bg-sky-wash duration-300 motion-reduce:transition-none md:hidden ${
+        // Opening must not transition visibility, or the close button can't take focus yet.
+        open ? "visible opacity-100 transition-opacity" : "invisible opacity-0 transition-all"
       }`}
     >
       {/* Mirrors the header row so the close button sits where the hamburger was. */}
@@ -73,6 +82,7 @@ export function MobileMenu({ open, onClose, links }: Props) {
           <span className="font-display text-2xl font-medium leading-none text-navy-800">{site.name}</span>
         </Link>
         <button
+          ref={closeButton}
           type="button"
           onClick={onClose}
           aria-label="Close menu"
